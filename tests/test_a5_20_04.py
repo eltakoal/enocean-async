@@ -8,7 +8,6 @@ import pytest
 from enocean_async import EEP, EURID, Gateway, Observable, Observation
 from enocean_async.eep import DEVICE_TYPES, EEP_SPECIFICATIONS
 from enocean_async.eep.handler import EEPHandler
-from enocean_async.eep.manufacturer import Manufacturer
 from enocean_async.protocol.erp1.rorg import RORG
 from enocean_async.protocol.erp1.telegram import ERP1Telegram
 
@@ -119,16 +118,17 @@ def test_failure_code_takes_the_place_of_the_room_temperature(code: int, failure
     assert Observable.TEMPERATURE not in decoded
 
 
-def test_reserved_failure_code_gives_no_failure_and_no_battery_state():
-    reported = [
-        code
+def test_failure_code_the_specification_does_not_name_is_another_failure():
+    decoded = [
+        values(status(0, 0x80, code, DATA | FAILURE))
         for code in range(256)
         if code not in FAILURES
-        and {Observable.VALVE_FAILURE, Observable.BATTERY_LOW, Observable.TEMPERATURE}
-        & set(values(status(0, 0x80, code, DATA | FAILURE)))
     ]
 
-    assert reported == []
+    assert {d[Observable.VALVE_FAILURE] for d in decoded} == {"other"}
+    assert not [
+        d for d in decoded if {Observable.BATTERY_LOW, Observable.TEMPERATURE} & set(d)
+    ]
 
 
 def test_locked_buttons_are_reported():
@@ -216,7 +216,7 @@ async def test_teach_in_query_of_an_fks_b_is_answered(
     gateway: Gateway, module: FakeESP3Module
 ):
     """A5-20-04 of Eurotronic, which the library has no profile of its own for, so the generic
-    profile is used."""
+    profile is used; the valve learns a sender of its own."""
     taught: list[tuple[EURID, EEP]] = []
     gateway.add_device_taught_in_callback(
         lambda address, eep: taught.append((address, eep))
@@ -230,6 +230,7 @@ async def test_teach_in_query_of_an_fks_b_is_answered(
 
     assert taught == [(SENDER, EEP("A5-20-04"))]
     (response,) = module.sent_telegrams
-    assert response.bitstring_raw_value(0, 6) == 0x20
-    assert response.bitstring_raw_value(6, 7) == 0x04
-    assert response.bitstring_raw_value(13, 11) == Manufacturer.EUROTRONIC.id
+    # the query echoed with the learn status "response" (DB0 0xF0)
+    assert response.telegram_data.hex() == "802034f0"
+    assert str(response.sender).startswith("FF:80:12:")
+    assert str(response.sender) != "FF:80:12:80"  # a slot of its own, not the base ID

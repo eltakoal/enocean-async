@@ -153,6 +153,7 @@ class Observable(str, Enum):
             "not_taught_in",
             "no_response_from_controller",
             "teach_in_error",
+            "other",
         ],
     )  # what a valve actuator reports instead of the room temperature when it fails
     BUTTON_LOCK = (

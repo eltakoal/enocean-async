@@ -168,12 +168,16 @@ def _resolve_setpoint(
 def _resolve_failure(
     raw: dict[str, int], _scaled: dict[str, ValueWithContext], _config: dict
 ) -> ValueWithContext | None:
-    """The failure the actuator reports, "none" without one; none for a reserved code."""
+    """The failure the actuator reports, "none" without one.
+
+    A code the specification does not name is "other": the failure bit itself is defined, so a
+    failure is known even when its kind is not.
+    """
     if raw.get("FL") == 0:
         return ValueWithContext(value="none", name="Valve failure")
-    failure = _FAILURE_OF_CODE.get(raw.get("TMPFC", -1)) if raw.get("FL") == 1 else None
-    if failure is None:
+    if raw.get("FL") != 1:
         return None
+    failure = _FAILURE_OF_CODE.get(raw.get("TMPFC", -1), "other")
     return ValueWithContext(value=failure, name="Valve failure")
 
 
@@ -228,8 +232,9 @@ EEP_A5_20_04 = EEPSpecification(
     # it listens only briefly after each telegram it sends (the specification: a command within
     # 1100 ms with 4BS teach-in); no command is kept yet
     listens_only_after_sending=True,
-    # the specification: unicast (ADT), sent to the actuator's ID
-    uses_addressed_sending=True,
+    # the specification: the actuator learns the controller's ID at teach-in, so each valve gets
+    # a sender of its own, which also keeps valves apart where a module sends unaddressed (ESP2)
+    uses_addressed_sending=False,
 )
 
 __all__ = ["EEP_A5_20_04"]
