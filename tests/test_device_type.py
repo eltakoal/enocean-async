@@ -286,6 +286,8 @@ ABSENT = [
     pytest.param("ELTAKO/FZS65", {"a1", "b0", "b1"}, id="FZS65"),
     # total VOC in ppb only
     pytest.param("ELTAKO/FLGTF55E", {"tvoc_mass"}, id="FLGTF55E"),
+    # it seems to have no feed temperature sensor: data byte 2 is 0 with the feed temperature selected
+    pytest.param("ELTAKO/FKS-B", {"feed_temperature"}, id="FKS-B"),
 ]
 
 

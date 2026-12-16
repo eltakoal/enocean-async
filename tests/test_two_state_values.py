@@ -132,4 +132,8 @@ def test_two_state_values_from_a_resolver_are_known():
         if observable.kind == ValueKind.BINARY
     }
 
-    assert resolved == {Observable.SWITCH_STATE, Observable.DAY_NIGHT}
+    assert resolved == {
+        Observable.SWITCH_STATE,
+        Observable.DAY_NIGHT,
+        Observable.BATTERY_LOW,  # A5-20-04, tests/test_a5_20_04.py
+    }

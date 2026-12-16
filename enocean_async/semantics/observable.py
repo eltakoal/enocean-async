@@ -133,6 +133,33 @@ class Observable(str, Enum):
 
     # HVAC actuator
     VALVE_POSITION = ("valve_position", "%", _S)
+    FEED_TEMPERATURE = (
+        "feed_temperature",
+        "°C",
+        _S,
+    )  # of the water entering the radiator
+    VALVE_FAILURE = (
+        "valve_failure",
+        None,
+        _E,
+        [
+            "none",
+            "measurement_error",
+            "battery_empty",
+            "frost_protection",
+            "blocked_valve",
+            "end_point_detection_error",
+            "no_valve",
+            "not_taught_in",
+            "no_response_from_controller",
+            "teach_in_error",
+        ],
+    )  # what a valve actuator reports instead of the room temperature when it fails
+    BUTTON_LOCK = (
+        "button_lock",
+        None,
+        _B,
+    )  # True = the buttons on the device are locked
 
     # Metering
     ENERGY = ("energy", "Wh", _S)

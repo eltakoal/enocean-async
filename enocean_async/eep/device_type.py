@@ -416,6 +416,15 @@ _MANUFACTURER_TYPES: list[DeviceType] = [
         EEP("A5-10-06", Manufacturer.ELTAKO),
         "Wireless temperature controller 55x55mm with hand wheel and battery in E-Design55 (operating mode FHK)",
     ),
+    # it seems to have no feed temperature sensor: it sends data byte 2 as 0 with the feed
+    # temperature selected (captured 2026-12-16, not mounted on a valve), and its manual names one
+    # internal sensor, for the room temperature
+    _Eltako(
+        "FKS-B",
+        EEP("A5-20-04"),
+        "Wireless radiator actuator with battery",
+        absent_entities=frozenset({"feed_temperature"}),
+    ),
     # --- windows and doors
     _Eltako(
         "FFG7B",
